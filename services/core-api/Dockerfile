@@ -3,7 +3,7 @@
 # The base image is a *bootstrap* — its Go version just needs to be recent
 # enough to honour `GOTOOLCHAIN=auto`. The actual Go used to compile
 # binaries is whatever `go.mod`'s `toolchain` line declares (currently
-# go1.26.10); the Go runtime downloads it transparently from
+# go1.26.11); the Go runtime downloads it transparently from
 # proxy.golang.org and verifies it against the embedded release keys.
 # Bumping `go.mod` therefore does NOT require a Dockerfile edit; just
 # `scripts/docker-refresh-digests.sh` when you want to advance the

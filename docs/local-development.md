@@ -6,7 +6,7 @@ Base images are pinned by digest; CVE notes: [docker-image-security](ops/docker-
 
 ## Optional: local Go / IDE
 
-`go.mod` requires **Go 1.26+** (`toolchain go1.26.10`). If the shell or editor still uses an older Go you will see `packages.Load` / `GOTOOLCHAIN=local` errors.
+`go.mod` requires **Go 1.26+** (`toolchain go1.26.11`). If the shell or editor still uses an older Go you will see `packages.Load` / `GOTOOLCHAIN=local` errors.
 
 - **Cursor / VS Code:** set `GOTOOLCHAIN=auto` for gopls:
 

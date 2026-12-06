@@ -60,4 +60,4 @@ bash scripts/dev-reset.sh   # wipe volumes
 
 ## Optional: local Go
 
-`go.mod` needs **Go 1.26+** (`toolchain go1.26.10`). Use `GOTOOLCHAIN=auto` in the shell or editor if the host Go is older. Docker builds already set this.
+`go.mod` needs **Go 1.26+** (`toolchain go1.26.11`). Use `GOTOOLCHAIN=auto` in the shell or editor if the host Go is older. Docker builds already set this.
