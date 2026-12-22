@@ -1,6 +1,6 @@
 # Local development
 
-Podman-only workflow: install **Podman** and **podman-compose** (`pip install podman-compose`). Scripts call Podman directly.
+Podman-only workflow: install **Podman**. Scripts call `podman compose`. On Windows, do not use `podman-compose` for builds — it treats `C:\` contexts as git URLs and misses the Containerfile.
 
 Base images are pinned by digest; CVE notes: [image-security](ops/image-security.md).
 

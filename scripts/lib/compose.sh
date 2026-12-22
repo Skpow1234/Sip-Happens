@@ -14,6 +14,13 @@ sip_require_podman() {
   fi
 }
 
+sip_is_windows() {
+  case "$(uname -s 2>/dev/null || true)" in
+    MINGW* | MSYS* | CYGWIN* | Windows_NT) return 0 ;;
+  esac
+  [[ "${OS:-}" == "Windows_NT" ]]
+}
+
 sip_podman_compose_bin() {
   if command -v podman-compose >/dev/null 2>&1; then
     command -v podman-compose
@@ -31,17 +38,26 @@ sip_podman_compose_bin() {
   return 1
 }
 
+# `podman compose` talks to the Podman engine. The external provider binary
+# may be docker-compose; that is only a Compose parser, not Docker Engine.
+#
+# Prefer `podman compose` on Windows: podman-compose treats `C:\...` build
+# contexts as git URLs and skips the Containerfile path.
 sip_compose() {
   sip_require_podman
   local pc
-  if pc="$(sip_podman_compose_bin)"; then
-    "$pc" "$@"
+  if sip_is_windows && podman compose version >/dev/null 2>&1; then
+    podman compose "$@"
     return
   fi
   if podman compose version >/dev/null 2>&1; then
     podman compose "$@"
     return
   fi
-  echo "Need podman-compose (pip install podman-compose) or a 'podman compose' provider." >&2
+  if pc="$(sip_podman_compose_bin)"; then
+    "$pc" "$@"
+    return
+  fi
+  echo "Need 'podman compose' or podman-compose." >&2
   exit 1
 }

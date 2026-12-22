@@ -240,7 +240,7 @@ func runSeedDemo(ctx context.Context) error {
 	log.Printf("  ssh_fingerprint=%s", out.SSHFingerprint)
 	if out.DemoSSHPubKey != "" {
 		log.Printf("  demo_ssh_pubkey=%s", out.DemoSSHPubKey)
-		log.Printf("  tui: ssh -i infra/demo/sip-happens-demo -p 2222 localhost")
+		log.Printf("  tui: ssh -i infra/demo/sip-happens-demo -p 2222 127.0.0.1")
 	}
 	for i, pid := range out.ProductIDs {
 		log.Printf("  product_id[%d]=%s", i, pid)

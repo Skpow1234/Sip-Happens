@@ -77,7 +77,7 @@ services:
     <<: *go-svc
     build:
       context: ..
-      containerfile: services/core-api/Containerfile
+      dockerfile: services/core-api/Containerfile
     environment:
       GOMEMLIMIT: ${GO_GOMEMLIMIT:-48MiB}
       GOMAXPROCS: "1"
@@ -156,7 +156,7 @@ services:
     <<: *go-svc
     build:
       context: ..
-      containerfile: services/ssh-gateway/Containerfile
+      dockerfile: services/ssh-gateway/Containerfile
     environment:
       GOMEMLIMIT: ${GO_GOMEMLIMIT:-48MiB}
       GOMAXPROCS: "1"

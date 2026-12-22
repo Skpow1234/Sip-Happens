@@ -13,7 +13,7 @@ Users connect via **SSH** to a TUI, browse a beer catalog, build a cart, and sta
 | **`infra/`** | Podman Compose (dev / staging / prod), Caddy, env examples |
 | **`docs/`** | [Full documentation index](docs/README.md) |
 
-Podman-only workflow: the host needs **Podman** and **podman-compose** (`pip install podman-compose`). Compose defaults are memory-capped for a small VM.
+Podman-only workflow: the host needs **Podman**. On Windows, `podman compose` is required (`podman-compose` mishandles `C:\` build contexts). Compose defaults are memory-capped for a small VM.
 
 ## Quick start (local)
 

@@ -12,7 +12,7 @@ Private keys here must **not** be copied into production images. The
 | `ssh_host_ed25519_key` (+ `.pub`) | Fixed host key so recreates do not break `known_hosts` |
 | `authorized_keys` | Mounted into `ssh-gateway` (contains the demo pubkey) |
 | `ssh_config` | Convenience client config |
-| `known_hosts` | Pins the demo host key for localhost:2222 |
+| `known_hosts` | Pins the demo host key for 127.0.0.1:2222 |
 
 Fingerprint baked into Compose:  
 `SSH_DEV_FINGERPRINT=SHA256:kqjoLaSTFR7d2Vg62ebJEeM6hwJCbJcLzqvGnBxFQp8`
