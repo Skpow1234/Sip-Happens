@@ -32,7 +32,7 @@ func openMigratedTestcontainers(ctx context.Context, t *testing.T) (*TestDB, err
 	t.Helper()
 
 	pg, err := postgres.Run(ctx,
-		"docker.io/library/postgres:16-alpine",
+		"mirror.gcr.io/library/postgres:16-alpine",
 		postgres.WithDatabase("beer_shop"),
 		postgres.WithUsername("beer"),
 		postgres.WithPassword("beer"),

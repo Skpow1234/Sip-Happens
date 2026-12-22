@@ -16,7 +16,7 @@ x-go-svc: &go-svc
 
 services:
   nats:
-    image: docker.io/library/nats:2.10-alpine
+    image: mirror.gcr.io/library/nats:2.10-alpine
     command: ["-js", "-m", "8222"]
     logging: *default-logging
     mem_limit: ${NATS_MEM_LIMIT:-48m}
@@ -30,7 +30,7 @@ services:
       start_period: 5s
 
   redis:
-    image: docker.io/library/redis:7-alpine
+    image: mirror.gcr.io/library/redis:7-alpine
     command: ["redis-server", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
     logging: *default-logging
     mem_limit: ${REDIS_MEM_LIMIT:-48m}
@@ -43,7 +43,7 @@ services:
       retries: 6
 
   postgres:
-    image: docker.io/library/postgres:16-alpine
+    image: mirror.gcr.io/library/postgres:16-alpine
     command:
       - postgres
       - -c
@@ -77,7 +77,7 @@ services:
     <<: *go-svc
     build:
       context: ..
-      dockerfile: services/core-api/Dockerfile
+      containerfile: services/core-api/Containerfile
     environment:
       GOMEMLIMIT: ${GO_GOMEMLIMIT:-48MiB}
       GOMAXPROCS: "1"
@@ -156,7 +156,7 @@ services:
     <<: *go-svc
     build:
       context: ..
-      dockerfile: services/ssh-gateway/Dockerfile
+      containerfile: services/ssh-gateway/Containerfile
     environment:
       GOMEMLIMIT: ${GO_GOMEMLIMIT:-48MiB}
       GOMAXPROCS: "1"
@@ -283,7 +283,7 @@ services:
   minio:
     # Official minio/minio and quay.io/minio images are no longer anonymously pullable.
     # Silo is a maintained MinIO-compatible server; same MINIO_ROOT_* env and S3 API.
-    image: docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
     command: server /data
     logging: *default-logging
     mem_limit: ${MINIO_MEM_LIMIT:-96m}
@@ -296,7 +296,7 @@ services:
       - miniodata:/data
 
   minio-init:
-    image: docker.io/pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
     logging: *default-logging
     mem_limit: 32m
     restart: "no"
@@ -315,7 +315,7 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-miniosecret}
 
   caddy:
-    image: docker.io/library/caddy:2-alpine
+    image: mirror.gcr.io/library/caddy:2-alpine
     logging: *default-logging
     mem_limit: ${CADDY_MEM_LIMIT:-32m}
     pids_limit: 64

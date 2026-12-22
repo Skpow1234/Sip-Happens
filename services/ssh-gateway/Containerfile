@@ -1,8 +1,8 @@
-# Base digests: infra/docker/base-images.env — see docs/ops/image-security.md
+# Base digests: infra/images/base-images.env — see docs/ops/image-security.md
 #
-# See services/core-api/Dockerfile for the GOTOOLCHAIN=auto rationale —
+# See services/core-api/Containerfile for the GOTOOLCHAIN=auto rationale —
 # bumping go.mod does NOT require editing this file.
-FROM golang:1.25@sha256:699337d620559a59b4a2bb298ad59611e535d2ee755a34cf2d2a98f37578dc80 AS build
+FROM mirror.gcr.io/library/golang:1.25@sha256:699337d620559a59b4a2bb298ad59611e535d2ee755a34cf2d2a98f37578dc80 AS build
 ENV GOTOOLCHAIN=auto
 WORKDIR /src
 COPY go.mod go.sum ./

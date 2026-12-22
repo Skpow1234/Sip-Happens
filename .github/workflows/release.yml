@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           CORE="${{ steps.meta.outputs.core_api }}:${{ steps.meta.outputs.tag }}"
-          podman build --layers -f services/core-api/Dockerfile -t "$CORE" .
+          podman build --layers -f services/core-api/Containerfile -t "$CORE" .
           podman push "$CORE"
           if [[ "${{ github.ref_type }}" == "tag" && "${{ steps.meta.outputs.tag }}" == v* ]]; then
             podman tag "$CORE" "${{ steps.meta.outputs.core_api }}:latest"
@@ -72,7 +72,7 @@ jobs:
         run: |
           set -euo pipefail
           SSH="${{ steps.meta.outputs.ssh_gateway }}:${{ steps.meta.outputs.tag }}"
-          podman build --layers -f services/ssh-gateway/Dockerfile -t "$SSH" .
+          podman build --layers -f services/ssh-gateway/Containerfile -t "$SSH" .
           podman push "$SSH"
           if [[ "${{ github.ref_type }}" == "tag" && "${{ steps.meta.outputs.tag }}" == v* ]]; then
             podman tag "$SSH" "${{ steps.meta.outputs.ssh_gateway }}:latest"

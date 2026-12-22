@@ -1,15 +1,15 @@
 # Container image security
 
-Application Dockerfiles pin base images **by digest** (Go builder + distroless/static runtime). Dependabot opens PRs when those digests move. Builds run with **Podman**.
+Application Containerfiles pin base images **by digest** (Go builder + distroless/static runtime). Dependabot opens PRs when those digests move. Builds run with **Podman**.
 
 ## Practice
 
 - Prefer digest pins over floating tags (`golang:1.25`, `latest`).
-- Rebuild on Dependabot Dockerfile PRs; run CI `images` job before merge.
+- Rebuild on Dependabot Containerfile PRs; run CI `images` job before merge.
 - Runtime images are distroless — no shell; debug with ephemeral sidecars or `podman compose run` debug variants if you add them.
 - Host only needs Podman; do not install Go on production VMs for runtime.
 
-CVE remediation for a pinned digest: bump the digest in the service Dockerfile, rebuild, redeploy. Track advisories via `govulncheck` in CI (production entrypoints must pass; full-tree scan is advisory). The `images` CI job also runs Trivy CRITICAL/HIGH against freshly built images (`ignore-unfixed: true`).
+CVE remediation for a pinned digest: bump the digest in the service Containerfile, rebuild, redeploy. Track advisories via `govulncheck` in CI (production entrypoints must pass; full-tree scan is advisory). The `images` CI job also runs Trivy CRITICAL/HIGH against freshly built images (`ignore-unfixed: true`).
 
 `core-api` copies only `infra/demo/sip-happens-demo.pub` (seed fingerprint). Demo **private** keys stay out of the image (and are listed in `.containerignore`) — they are Compose-dev mounts only.
 

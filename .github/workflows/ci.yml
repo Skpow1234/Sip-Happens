@@ -213,7 +213,7 @@ jobs:
             -e POSTGRES_USER=beer \
             -e POSTGRES_PASSWORD=beer \
             -p 5432:5432 \
-            docker.io/library/postgres:16-alpine \
+            mirror.gcr.io/library/postgres:16-alpine \
             postgres -c shared_buffers=32MB -c max_connections=40 -c work_mem=2MB
           ready=0
           for _ in $(seq 1 40); do
@@ -286,7 +286,7 @@ jobs:
 
   # -------------------------------------------------------------------------
   # images — build production images with Podman, then Trivy CRITICAL/HIGH
-  # gate. Depends on the test/build jobs so a broken Dockerfile doesn't
+  # gate. Depends on the test/build jobs so a broken Containerfile doesn't
   # mask a real test failure (and we don't waste a multi-minute build
   # when earlier jobs are red).
   # -------------------------------------------------------------------------
@@ -302,14 +302,14 @@ jobs:
       - name: Build core-api image
         run: |
           podman build --layers \
-            -f services/core-api/Dockerfile \
+            -f services/core-api/Containerfile \
             -t sip-happens/core-api:ci \
             .
 
       - name: Build ssh-gateway image
         run: |
           podman build --layers \
-            -f services/ssh-gateway/Dockerfile \
+            -f services/ssh-gateway/Containerfile \
             -t sip-happens/ssh-gateway:ci \
             .
 
@@ -337,7 +337,7 @@ jobs:
           format: table
 
       - name: Compose config validates
-        # Ensures compose overlays still parse after Dockerfile / service
+        # Ensures compose overlays still parse after Containerfile / service
         # edits. Does not start containers (images above already built).
         # Prod overlay requires a repo-root .env.prod (env_file); use the
         # tracked example as a non-secret stub for config-only validation.

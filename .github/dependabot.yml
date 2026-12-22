@@ -60,8 +60,8 @@ updates:
       time: "06:00"
       timezone: America/Bogota
     commit-message:
-      prefix: "deps(docker/core-api)"
-    labels: [dependencies, docker]
+      prefix: "deps(images/core-api)"
+    labels: [dependencies, images]
 
   - package-ecosystem: docker
     directory: /services/ssh-gateway
@@ -71,5 +71,5 @@ updates:
       time: "06:00"
       timezone: America/Bogota
     commit-message:
-      prefix: "deps(docker/ssh-gateway)"
-    labels: [dependencies, docker]
+      prefix: "deps(images/ssh-gateway)"
+    labels: [dependencies, images]

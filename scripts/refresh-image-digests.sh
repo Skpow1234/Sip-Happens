@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Refresh infra/docker/base-images.env with current linux/amd64 digests for build bases.
+# Refresh infra/images/base-images.env with current linux/amd64 digests for build bases.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OUT="$ROOT/infra/docker/base-images.env"
+OUT="$ROOT/infra/images/base-images.env"
 mkdir -p "$(dirname "$OUT")"
 
 if ! command -v podman >/dev/null 2>&1; then
@@ -19,8 +19,8 @@ digest_for() {
 print(next(x['digest'] for x in mans if x.get('platform',{}).get('architecture')=='amd64' and x.get('platform',{}).get('os')=='linux') if mans else m.get('digest',''))"
 }
 
-go_digest="$(digest_for docker://golang:1.25)"
-distro_digest="$(digest_for docker://gcr.io/distroless/static-debian12)"
+go_digest="$(digest_for mirror.gcr.io/library/golang:1.25)"
+distro_digest="$(digest_for gcr.io/distroless/static-debian12)"
 
 if [[ -z "$go_digest" || -z "$distro_digest" ]]; then
   echo "failed to resolve image digests" >&2
@@ -30,7 +30,7 @@ fi
 cat >"$OUT" <<EOF
 # Pinned base image digests (linux/amd64). Refresh via scripts/refresh-image-digests.sh
 # See docs/ops/image-security.md
-GO_BUILD_IMAGE=golang:1.25@${go_digest}
+GO_BUILD_IMAGE=mirror.gcr.io/library/golang:1.25@${go_digest}
 RUNTIME_IMAGE=gcr.io/distroless/static-debian12@${distro_digest}
 EOF
 
