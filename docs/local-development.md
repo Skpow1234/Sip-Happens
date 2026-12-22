@@ -29,7 +29,7 @@ Image builds already set `GOTOOLCHAIN=auto`.
 bash scripts/dev-up.sh
 ```
 
-Uses `infra/compose.yaml` + `infra/compose.dev.yaml` (publishes Postgres, Redis, NATS, MinIO, API, and SSH ports). Staging: [compose-environments](ops/compose-environments.md) and `./scripts/stack-up.sh staging`.
+Uses `infra/compose.yaml` + `infra/compose.dev.yaml` (publishes Postgres, Redis, NATS, MinIO, API, Caddy HTTPS on 8443, and SSH ports). Staging: [compose-environments](ops/compose-environments.md) and `./scripts/stack-up.sh staging`.
 
 ## Manual steps (same stack)
 

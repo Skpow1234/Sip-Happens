@@ -25,6 +25,10 @@ services:
     ports:
       - "${SIP_HAPPENS_HTTP_PORT:-8080}:8080"
 
+  caddy:
+    ports:
+      - "8443:443"
+
   ssh-gateway:
     ports:
       - "${SIP_HAPPENS_SSH_PORT:-2222}:2222"

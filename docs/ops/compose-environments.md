@@ -3,7 +3,7 @@
 | Overlay | Purpose |
 |---------|---------|
 | `infra/compose.yaml` | Base stack (internal network; no host DB ports) |
-| `infra/compose.dev.yaml` | Publish Postgres/Redis/NATS/MinIO/API/SSH for local work |
+| `infra/compose.dev.yaml` | Publish Postgres/Redis/NATS/MinIO/API/Caddy 8443/SSH for local work |
 | `infra/compose.staging.yaml` | `NAMESPACE=staging` on API / outbox / consumers |
 | `infra/compose.prod.yaml` | Secrets via env file, restart policy, no published API port, SSH published, authorized_keys required |
 

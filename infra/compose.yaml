@@ -322,8 +322,6 @@ services:
     mem_limit: ${CADDY_MEM_LIMIT:-32m}
     pids_limit: 64
     cpus: 0.25
-    ports:
-      - "8443:443"
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
