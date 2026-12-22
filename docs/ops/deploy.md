@@ -61,7 +61,7 @@ podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.
 podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod run --rm core-migrate up
 ```
 
-`compose.prod.yaml` publishes **ssh-gateway** as `${SIP_HAPPENS_SSH_PORT:-2222}:2222`, clears published **core-api** ports (use Caddy), enables `SSH_REQUIRE_AUTHORIZED_KEYS=1`, and sets `restart: unless-stopped` on app services.
+`compose.prod.yaml` publishes **ssh-gateway** as `${SIP_HAPPENS_SSH_PORT:-2222}:2222` and **Caddy** on `80`/`443`, clears published **core-api** ports, enables `SSH_REQUIRE_AUTHORIZED_KEYS=1`, and sets `restart: unless-stopped` on app services. Set `SIP_HAPPENS_PUBLIC_HOST` to the API DNS name so Caddy can obtain certificates.
 
 ### 5. Point DNS + Stripe
 

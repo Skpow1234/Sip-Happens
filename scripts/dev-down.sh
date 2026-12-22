@@ -6,7 +6,8 @@ cd "$ROOT"
 # shellcheck source=scripts/lib/compose.sh
 source "$ROOT/scripts/lib/compose.sh"
 
-COMPOSE_FILE="infra/compose.yaml"
+COMPOSE_FILES="-f infra/compose.yaml -f infra/compose.dev.yaml"
 
 echo "Stopping containers..."
-sip_compose -f "$COMPOSE_FILE" down
+# shellcheck disable=SC2086
+sip_compose $COMPOSE_FILES down

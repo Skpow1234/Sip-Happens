@@ -60,3 +60,16 @@ services:
 
   caddy:
     restart: unless-stopped
+    ports: !override
+      - "80:80"
+      - "443:443"
+    environment:
+      SIP_HAPPENS_PUBLIC_HOST: ${SIP_HAPPENS_PUBLIC_HOST:-localhost}
+    volumes:
+      - ./caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+
+volumes:
+  caddydata:
+  caddyconfig:

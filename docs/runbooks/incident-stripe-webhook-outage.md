@@ -11,7 +11,7 @@ Orders stuck in `PENDING_PAYMENT` despite successful Checkout; webhook delivery 
 3. Run reconcile to catch up:
 
 ```bash
-podman compose -f infra/compose.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs stripe-reconcile
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs stripe-reconcile
 # or admin: POST /admin/orders/{id}/reconcile-stripe with Idempotency-Key
 ```
 

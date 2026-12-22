@@ -2,7 +2,7 @@
 #
 # See services/core-api/Containerfile for the GOTOOLCHAIN=auto rationale —
 # bumping go.mod does NOT require editing this file.
-FROM mirror.gcr.io/library/golang:1.27@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
+FROM mirror.gcr.io/library/golang:1.27@sha256:187ee4553ae5186379f8d809ee20c9d2936de4d3054a5deedc189ec6128be5f2 AS build
 ENV GOTOOLCHAIN=auto
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -10,7 +10,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /out/ssh-gateway ./services/ssh-gateway/cmd/server
 
-FROM gcr.io/distroless/static-debian12@sha256:d75cdd72874d4790092fcb1b058493ecf6bb5bf2b2b897045b00ff01d91843f2
+FROM gcr.io/distroless/static-debian12@sha256:6d635b323e6ab633016668144d38e368e2894bd824500369151573225078ee03
 WORKDIR /app
 COPY --from=build /out/ssh-gateway /app/ssh-gateway
 ENV SSH_ADDR=0.0.0.0:2222

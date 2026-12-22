@@ -1,11 +1,16 @@
 # Local TLS reverse proxy for core-api (admin, webhooks, public API).
 # Browser: https://localhost:8443/healthz (trust Caddy internal CA or use curl -k).
+#
+# Site names are required: `:443 { tls internal }` has no host to issue a
+# certificate for, so handshakes fail with TLS alert internal error.
 
 {
 	admin off
+	skip_install_trust
+	default_sni localhost
 }
 
-:443 {
+localhost, 127.0.0.1 {
 	tls internal
 	reverse_proxy core-api:8080
 }

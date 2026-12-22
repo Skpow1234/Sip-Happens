@@ -4,7 +4,7 @@ Application Containerfiles pin base images **by digest** (Go builder + distroles
 
 ## Practice
 
-- Prefer digest pins over floating tags (`golang:1.25`, `latest`).
+- Prefer digest pins over floating tags (`golang:1.27`, `latest`). Refresh pins with `bash scripts/refresh-image-digests.sh`.
 - Rebuild on Dependabot Containerfile PRs; run CI `images` job before merge.
 - Runtime images are distroless — no shell; debug with ephemeral sidecars or `podman compose run` debug variants if you add them.
 - Host only needs Podman; do not install Go on production VMs for runtime.

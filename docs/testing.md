@@ -25,12 +25,12 @@ No external dependencies:
 go test ./...
 ```
 
-DB-backed tests skip when `POSTGRES_DSN` is unset.
+DB-backed tests skip when `POSTGRES_DSN` is unset. With Podman running, some tests start a disposable Postgres via testcontainers instead.
 
 ## Integration (Postgres)
 
 ```bash
-POSTGRES_DSN="postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable" go test ./...
+POSTGRES_DSN="postgres://beer:beer@localhost:5432/beer_shop?sslmode=disable" go test ./...
 ```
 
 CI runs race-enabled `./services/core-api/...` against Postgres started with Podman.

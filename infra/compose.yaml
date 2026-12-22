@@ -151,6 +151,8 @@ services:
       POSTGRES_DSN: "postgres://beer:beer@postgres:5432/beer_shop?sslmode=disable"
       NATS_URL: ${NATS_URL:-nats://nats:4222}
       NATS_STREAM: ${NATS_STREAM:-sip_happens}
+      # tools profile is for one-shot runs; override to false for a loop.
+      JOB_RUN_ONCE: ${JOB_RUN_ONCE:-true}
 
   ssh-gateway:
     <<: *go-svc

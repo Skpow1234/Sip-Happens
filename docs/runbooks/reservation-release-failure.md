@@ -7,9 +7,9 @@ When an admin marks a shipment `FAILED` via `POST /admin/orders/{id}/shipment/tr
 3. If reservations leaked, run inventory reconcile (detect-only first):
 
 ```bash
-podman compose -f infra/compose.yaml --profile tools run --rm core-jobs inventory-reconcile
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs inventory-reconcile
 # apply fixes only after review:
-INV_RECONCILE_FIX=1 podman compose -f infra/compose.yaml --profile tools run --rm core-jobs inventory-reconcile
+INV_RECONCILE_FIX=1 podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs inventory-reconcile
 ```
 
 4. Refunds do **not** auto-restock — issue `POST /admin/orders/{id}/refund` separately if money must return, then adjust inventory deliberately.

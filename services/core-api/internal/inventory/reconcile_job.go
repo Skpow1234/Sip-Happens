@@ -86,13 +86,16 @@ type leakedReservation struct {
 }
 
 func (j *ReconcileJob) listLeakedReservations(ctx context.Context, now time.Time, limit int) ([]leakedReservation, error) {
+	// Pass a cutoff timestamptz. `$1 - make_interval(...)` made lib/pq infer $1 as
+	// interval, which Postgres rejects: timestamptz <= interval.
+	cutoff := now.Add(-j.ExpireGrace)
 	rows, err := j.DB.QueryContext(ctx, `
 select r.order_id, r.product_id, r.qty,
        o.status,
        o.expires_at,
        case
          when o.status = 'CANCELLED' then 'cancelled'
-         when o.status = 'PENDING_PAYMENT' and o.expires_at is not null and o.expires_at <= $1 - make_interval(secs => $2) then 'expired'
+         when o.status = 'PENDING_PAYMENT' and o.expires_at is not null and o.expires_at <= $1 then 'expired'
          else 'unexpected'
        end as reason
 from inventory_reservations r
@@ -100,11 +103,11 @@ join orders o on o.id = r.order_id
 where r.status='ACTIVE'
   and (
     o.status = 'CANCELLED'
-    or (o.status='PENDING_PAYMENT' and o.expires_at is not null and o.expires_at <= $1 - make_interval(secs => $2))
+    or (o.status='PENDING_PAYMENT' and o.expires_at is not null and o.expires_at <= $1)
   )
 order by o.updated_at asc
-limit $3
-`, now, int(j.ExpireGrace.Seconds()), limit)
+limit $2
+`, cutoff, limit)
 	if err != nil {
 		return nil, err
 	}

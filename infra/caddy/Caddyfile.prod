@@ -1,0 +1,10 @@
+# Production TLS reverse proxy. Set SIP_HAPPENS_PUBLIC_HOST to the public API DNS name.
+# Caddy obtains certificates automatically for public hostnames.
+
+{
+	admin off
+}
+
+{$SIP_HAPPENS_PUBLIC_HOST} {
+	reverse_proxy core-api:8080
+}

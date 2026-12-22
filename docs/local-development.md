@@ -35,9 +35,9 @@ Uses `infra/compose.yaml` + `infra/compose.dev.yaml` (publishes Postgres, Redis,
 
 ```bash
 podman compose -f infra/compose.yaml -f infra/compose.dev.yaml build
-podman compose -f infra/compose.yaml up -d postgres
-podman compose -f infra/compose.yaml run --rm core-migrate up
-podman compose -f infra/compose.yaml up -d core-api
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d postgres
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml run --rm core-migrate up
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d core-api
 ```
 
 ### Stripe webhooks (signed, local)
@@ -45,7 +45,7 @@ podman compose -f infra/compose.yaml up -d core-api
 `STRIPE_MOCK=1` (Compose default when no secret key) skips real Checkout. For end-to-end `POST /webhooks/stripe`, see [stripe-webhook-local](runbooks/stripe-webhook-local.md).
 
 ```bash
-podman compose -f infra/compose.yaml --profile stripe run --rm stripe-cli \
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile stripe run --rm stripe-cli \
   listen --forward-to http://core-api:8080/webhooks/stripe
 ```
 
@@ -55,13 +55,13 @@ Set `STRIPE_WEBHOOK_SECRET` from the CLI output, then recreate `core-api`.
 
 | Job | Command |
 |-----|---------|
-| Stripe reconcile (once) | `podman compose -f infra/compose.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs stripe-reconcile` |
-| Stripe reconcile (loop) | `podman compose -f infra/compose.yaml up -d stripe-reconcile` |
-| Order reaper | `podman compose -f infra/compose.yaml up -d order-reaper` |
+| Stripe reconcile (once) | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs stripe-reconcile` |
+| Stripe reconcile (loop) | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d stripe-reconcile` |
+| Order reaper | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d order-reaper` |
 | Outbox dispatch | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d outbox-dispatch` |
-| Inventory reconcile | `podman compose -f infra/compose.yaml --profile tools run --rm core-jobs inventory-reconcile` |
-| Fulfillment runner | `podman compose -f infra/compose.yaml up -d fulfillment-runner` |
-| Outbox DLQ replay | `podman compose -f infra/compose.yaml --profile tools run --rm core-jobs outbox-replay` |
+| Inventory reconcile | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs inventory-reconcile` |
+| Fulfillment runner | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d fulfillment-runner` |
+| Outbox DLQ replay | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml --profile tools run --rm core-jobs outbox-replay` |
 
 `OUTBOX_PUBLISHER=nats` (Compose default) or `log` for structured log-only publish. NATS consumers: [nats-consumer-playbook](ops/nats-consumer-playbook.md).
 
