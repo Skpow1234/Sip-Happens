@@ -63,4 +63,4 @@ bash scripts/dev-reset.sh   # wipe volumes
 
 ## Optional: local Go
 
-`go.mod` needs **Go 1.26+** (`toolchain go1.26.11`). Use `GOTOOLCHAIN=auto` in the shell or editor if the host Go is older. Image builds already set this.
+`go.mod` needs **Go 1.27+** (`toolchain go1.27.5`). Use `GOTOOLCHAIN=auto` in the shell or editor if the host Go is older. Image builds already set this.

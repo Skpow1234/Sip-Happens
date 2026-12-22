@@ -54,10 +54,10 @@ jobs:
       - name: staticcheck
         # Pinned action handles install + caching; bumping the staticcheck
         # release here keeps lint in sync with the Go version in go.mod
-        # (2026.1 covers Go 1.26). Dependabot tracks the action version.
+        # (2026.2.2 covers Go 1.27, including the 1.27.2 export-data bump).
         uses: dominikh/staticcheck-action@v1.4.1
         with:
-          version: "2026.1"
+          version: "2026.2.2"
           install-go: false
 
       - name: go mod tidy is clean

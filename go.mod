@@ -2,6 +2,8 @@ module sip-happens
 
 go 1.27.0
 
+toolchain go1.27.5
+
 require (
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/charmbracelet/bubbletea v1.3.11

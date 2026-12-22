@@ -8,7 +8,7 @@ Windows: start the VM with `podman machine start`. Cap WSL RAM/CPU with [`infra/
 
 ## Optional: local Go / IDE
 
-`go.mod` requires **Go 1.26+** (`toolchain go1.26.11`). If the shell or editor still uses an older Go you will see `packages.Load` / `GOTOOLCHAIN=local` errors.
+`go.mod` requires **Go 1.27+** (`toolchain go1.27.5`). If the shell or editor still uses an older Go you will see `packages.Load` / `GOTOOLCHAIN=local` errors.
 
 - **Cursor / VS Code:** set `GOTOOLCHAIN=auto` for gopls:
 
@@ -19,7 +19,7 @@ Windows: start the VM with `podman machine start`. Cap WSL RAM/CPU with [`infra/
 }
 ```
 
-- **Terminal:** `export GOTOOLCHAIN=auto` before `go test` / `go build`, or install Go 1.26+ system-wide.
+- **Terminal:** `export GOTOOLCHAIN=auto` before `go test` / `go build`, or install Go 1.27+ system-wide.
 
 Image builds already set `GOTOOLCHAIN=auto`.
 
