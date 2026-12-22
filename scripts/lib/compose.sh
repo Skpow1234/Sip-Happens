@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Podman-only Compose helper. Source from repo scripts:
-#   # shellcheck source=lib/compose.sh
+#   # shellcheck source=scripts/lib/compose.sh
 #   source "$ROOT/scripts/lib/compose.sh"
 
 sip_require_podman() {

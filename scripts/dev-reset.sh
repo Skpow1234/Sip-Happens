@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-# shellcheck source=lib/compose.sh
+# shellcheck source=scripts/lib/compose.sh
 source "$ROOT/scripts/lib/compose.sh"
 
 COMPOSE_FILE="infra/compose.yaml"

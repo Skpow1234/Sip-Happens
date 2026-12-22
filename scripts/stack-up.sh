@@ -6,7 +6,7 @@ set -euo pipefail
 STACK="${1:-dev}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-# shellcheck source=lib/compose.sh
+# shellcheck source=scripts/lib/compose.sh
 source "$ROOT/scripts/lib/compose.sh"
 
 case "$STACK" in

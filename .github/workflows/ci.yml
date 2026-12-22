@@ -87,7 +87,7 @@ jobs:
       - name: shellcheck
         # shellcheck ships pre-installed on ubuntu-latest. Scoped to
         # scripts/*.sh so we don't lint vendored / generated shell.
-        run: shellcheck scripts/*.sh scripts/lib/*.sh
+        run: shellcheck -x scripts/*.sh scripts/lib/*.sh
 
   # -------------------------------------------------------------------------
   # unit — race-enabled tests for packages that DO NOT need Postgres.
