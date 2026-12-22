@@ -1,7 +1,7 @@
 # Production overlay: no published database/cache ports; load secrets from env file.
 # Usage (from repo root):
 #   cp infra/env.prod.example .env.prod   # fill in secrets
-#   docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod up -d
+#   podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod up -d
 #
 # Service env_file paths are relative to this file's directory (infra/), so the
 # default points at the repo-root .env.prod via ../.env.prod. Override with

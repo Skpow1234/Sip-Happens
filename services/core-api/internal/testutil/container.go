@@ -19,7 +19,7 @@ import (
 )
 
 // OpenMigratedForTest opens an isolated migrated schema using POSTGRES_DSN when set,
-// otherwise a disposable Postgres 16 container via testcontainers (requires Docker).
+// otherwise a disposable Postgres 16 container via testcontainers (Podman API).
 func OpenMigratedForTest(ctx context.Context, t *testing.T) (*TestDB, error) {
 	t.Helper()
 	if dsn := os.Getenv("POSTGRES_DSN"); dsn != "" {
@@ -32,7 +32,7 @@ func openMigratedTestcontainers(ctx context.Context, t *testing.T) (*TestDB, err
 	t.Helper()
 
 	pg, err := postgres.Run(ctx,
-		"postgres:16-alpine",
+		"docker.io/library/postgres:16-alpine",
 		postgres.WithDatabase("beer_shop"),
 		postgres.WithUsername("beer"),
 		postgres.WithPassword("beer"),

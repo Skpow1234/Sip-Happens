@@ -1,6 +1,6 @@
 # Environment variables
 
-Set these in the shell or Docker env before starting `core-api` / workers / `ssh-gateway`. Compose examples: `infra/env.dev.example`, `infra/env.staging.example`, `infra/env.prod.example`.
+Set these in the shell or Compose env before starting `core-api` / workers / `ssh-gateway`. Compose examples: `infra/env.dev.example`, `infra/env.staging.example`, `infra/env.prod.example`.
 
 ## Payments (Stripe)
 

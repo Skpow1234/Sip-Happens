@@ -30,10 +30,10 @@ ssh-keygen -lf sip-happens-customer.pub   # → SHA256:… fingerprint used as c
 After the stack has created volume `sshkeys`:
 
 ```bash
-# Example: copy into a running gateway (adjust container name from `docker compose ps`)
-docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod cp \
+# Example: copy into a running gateway (adjust container name from `podman compose ps`)
+podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod cp \
   ./authorized_keys ssh-gateway:/data/authorized_keys
-docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod restart ssh-gateway
+podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod restart ssh-gateway
 ```
 
 Or bind-mount a host file in an override:

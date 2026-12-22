@@ -10,7 +10,7 @@ There are **no GitHub project milestones** on this repo today. Product sequencin
 |---------|---------|--------|
 | **ssh-gateway `:2222`** | **Yes** | Customer shop. Publish host port (Compose prod default: `SIP_HAPPENS_SSH_PORT`, often `2222` or `22`). |
 | **Caddy → core-api HTTPS** | Yes (ops + Stripe) | Webhooks, admin, OpenAPI. Do **not** expose Postgres/Redis/NATS. |
-| Postgres / Redis / NATS / MinIO | No | Internal Docker network only in prod overlay |
+| Postgres / Redis / NATS / MinIO | No | Internal Podman network only in prod overlay |
 
 ```
 Internet
@@ -22,9 +22,9 @@ Internet
               Stripe webhooks / admin
 ```
 
-## Option A — Docker Compose on a VM (supported path)
+## Option A — Podman Compose on a VM (supported path)
 
-Fits the repo’s Docker-only ops model. Use any Linux VPS (Hetzner, DigitalOcean, AWS EC2, GCP, etc.) with Docker Engine + Compose plugin.
+Fits the repo’s Podman-only ops model. Use any Linux VPS (Hetzner, DigitalOcean, AWS EC2, GCP, etc.) with Podman and a Compose provider (`podman compose` or `podman-compose`).
 
 ### 1. Prepare the host
 
@@ -57,8 +57,8 @@ cp infra/authorized_keys.example /secure/authorized_keys
 Prefer images from GHCR when a release tag exists (`ghcr.io/<owner>/<repo>/core-api:<tag>` and `…/ssh-gateway:<tag>` from the **release** workflow). Otherwise Compose builds from the Dockerfiles on the host:
 
 ```bash
-docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod up -d
-docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod run --rm core-migrate up
+podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod up -d
+podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod run --rm core-migrate up
 ```
 
 `compose.prod.yaml` publishes **ssh-gateway** as `${SIP_HAPPENS_SSH_PORT:-2222}:2222`, clears published **core-api** ports (use Caddy), enables `SSH_REQUIRE_AUTHORIZED_KEYS=1`, and sets `restart: unless-stopped` on app services.
@@ -81,7 +81,7 @@ ssh -p 2222 -i ~/.ssh/sip-customer shop.example.com
 
 ```bash
 COMPOSE_PROJECT_NAME=sip-happens-staging \
-  docker compose -f infra/compose.yaml -f infra/compose.staging.yaml --env-file .env.staging up -d
+  podman compose -f infra/compose.yaml -f infra/compose.staging.yaml --env-file .env.staging up -d
 ```
 
 Use a different `NAMESPACE=staging` and host ports (`SIP_HAPPENS_SSH_PORT`, HTTP) if sharing one machine with dev. Details: [compose-environments.md](compose-environments.md).

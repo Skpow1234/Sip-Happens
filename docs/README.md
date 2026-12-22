@@ -4,7 +4,7 @@ Operator and developer docs for Sip-Happens. Start with the root [README](../REA
 
 | Doc | What it covers |
 |-----|----------------|
-| [Local development](local-development.md) | Docker-only bring-up, SSH TUI demo, Stripe webhooks, jobs |
+| [Local development](local-development.md) | Podman bring-up, SSH TUI demo, Stripe webhooks, jobs |
 | [Deploy (SSH shop online)](ops/deploy.md) | Production / staging Compose, DNS, firewall, go-live checklist |
 | [SSH production](ops/ssh-production.md) | Host keys, `authorized_keys`, fingerprints |
 | [API endpoints](endpoints.md) | HTTP surface (customer, admin, webhooks) |

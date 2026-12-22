@@ -1,0 +1,9 @@
+# Copy to %USERPROFILE%\.wslconfig on Windows, then: wsl --shutdown
+# Podman WSL machines ignore `podman machine set --cpus/--memory`; this file
+# is what actually caps RAM/CPU for podman-machine-default.
+#
+# 2 GiB is enough for the lean Compose defaults. Raise memory if Postgres OOMs.
+[wsl2]
+memory=2GB
+processors=2
+swap=512MB

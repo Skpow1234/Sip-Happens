@@ -29,7 +29,7 @@ env:
 
 jobs:
   # -------------------------------------------------------------------------
-  # lint — fast checks with no external services (no Postgres, no Docker).
+  # lint — fast checks with no external services (no Postgres, no Podman).
   # -------------------------------------------------------------------------
   lint:
     runs-on: ubuntu-24.04
@@ -87,7 +87,7 @@ jobs:
       - name: shellcheck
         # shellcheck ships pre-installed on ubuntu-latest. Scoped to
         # scripts/*.sh so we don't lint vendored / generated shell.
-        run: shellcheck scripts/*.sh
+        run: shellcheck scripts/*.sh scripts/lib/*.sh
 
   # -------------------------------------------------------------------------
   # unit — race-enabled tests for packages that DO NOT need Postgres.
@@ -127,7 +127,7 @@ jobs:
       - name: Vulnerability scan — production binaries (must pass)
         # Scope this scan to the four entry points that actually ship:
         # api server, background jobs, migrator, ssh-gateway. CVEs in
-        # test-only dependencies (testcontainers → containerd/docker)
+        # test-only dependencies (testcontainers → container engines)
         # are surfaced by the advisory full-scan step below but do not
         # block CI here — there's no production exposure.
         #
@@ -156,7 +156,7 @@ jobs:
 
   # -------------------------------------------------------------------------
   # build — compile production binaries early (parallel with tests). Catches
-  # broken imports / type errors without waiting for Docker or Postgres.
+  # broken imports / type errors without waiting for Podman or Postgres.
   # -------------------------------------------------------------------------
   build:
     runs-on: ubuntu-24.04
@@ -193,22 +193,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
 
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: beer_shop
-          POSTGRES_USER: beer
-          POSTGRES_PASSWORD: beer
-        ports:
-          - 5432:5432
-        options: >-
-          --shm-size=256mb
-          --health-cmd "pg_isready -U beer -d beer_shop"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-
     env:
       POSTGRES_DSN: postgres://beer:beer@localhost:5432/beer_shop?sslmode=disable
 
@@ -216,6 +200,34 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-go
+
+      - uses: ./.github/actions/setup-podman
+
+      - name: Start Postgres (Podman)
+        run: |
+          set -euo pipefail
+          podman run -d --name postgres \
+            --memory=192m \
+            --shm-size=32m \
+            -e POSTGRES_DB=beer_shop \
+            -e POSTGRES_USER=beer \
+            -e POSTGRES_PASSWORD=beer \
+            -p 5432:5432 \
+            docker.io/library/postgres:16-alpine \
+            postgres -c shared_buffers=32MB -c max_connections=40 -c work_mem=2MB
+          ready=0
+          for _ in $(seq 1 40); do
+            if podman exec postgres pg_isready -U beer -d beer_shop >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [[ "$ready" -ne 1 ]]; then
+            echo "::error::Postgres did not become ready"
+            podman logs postgres || true
+            exit 1
+          fi
 
       - name: Core-API integration tests (race, Postgres)
         run: |
@@ -273,52 +285,43 @@ jobs:
           go run ./services/core-api/cmd/e2e-smoke
 
   # -------------------------------------------------------------------------
-  # docker — build production images with Buildx + GHA layer cache, then
-  # Trivy CRITICAL/HIGH gate. Depends on the test/build jobs so a broken
-  # Dockerfile doesn't mask a real test failure (and we don't waste a
-  # multi-minute build when earlier jobs are red).
+  # images — build production images with Podman, then Trivy CRITICAL/HIGH
+  # gate. Depends on the test/build jobs so a broken Dockerfile doesn't
+  # mask a real test failure (and we don't waste a multi-minute build
+  # when earlier jobs are red).
   # -------------------------------------------------------------------------
-  docker:
+  images:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: [lint, unit, security, build, integration]
-    # Buildx type=gha cache requires actions: write under the workflow's
-    # default contents:read permission set.
-    permissions:
-      contents: read
-      actions: write
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+      - uses: ./.github/actions/setup-podman
 
       - name: Build core-api image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: services/core-api/Dockerfile
-          push: false
-          load: true
-          tags: sip-happens/core-api:ci
-          cache-from: type=gha,scope=core-api
-          cache-to: type=gha,mode=max,scope=core-api
+        run: |
+          podman build --layers \
+            -f services/core-api/Dockerfile \
+            -t sip-happens/core-api:ci \
+            .
 
       - name: Build ssh-gateway image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: services/ssh-gateway/Dockerfile
-          push: false
-          load: true
-          tags: sip-happens/ssh-gateway:ci
-          cache-from: type=gha,scope=ssh-gateway
-          cache-to: type=gha,mode=max,scope=ssh-gateway
+        run: |
+          podman build --layers \
+            -f services/ssh-gateway/Dockerfile \
+            -t sip-happens/ssh-gateway:ci \
+            .
+
+      - name: Save images for Trivy
+        run: |
+          podman save -o /tmp/core-api.tar sip-happens/core-api:ci
+          podman save -o /tmp/ssh-gateway.tar sip-happens/ssh-gateway:ci
 
       - name: Trivy — core-api (CRITICAL/HIGH must be clean)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: sip-happens/core-api:ci
+          input: /tmp/core-api.tar
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
@@ -327,7 +330,7 @@ jobs:
       - name: Trivy — ssh-gateway (CRITICAL/HIGH must be clean)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: sip-happens/ssh-gateway:ci
+          input: /tmp/ssh-gateway.tar
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
@@ -339,9 +342,9 @@ jobs:
         # Prod overlay requires a repo-root .env.prod (env_file); use the
         # tracked example as a non-secret stub for config-only validation.
         run: |
-          docker compose -f infra/compose.yaml -f infra/compose.dev.yaml config >/dev/null
+          bash scripts/compose.sh -f infra/compose.yaml -f infra/compose.dev.yaml config >/dev/null
           cp infra/env.prod.example .env.prod
-          docker compose -f infra/compose.yaml -f infra/compose.prod.yaml config >/dev/null
+          bash scripts/compose.sh -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod config >/dev/null
 
   # -------------------------------------------------------------------------
   # ci — single required status check for branch protection. Always runs
@@ -351,7 +354,7 @@ jobs:
     name: CI
     runs-on: ubuntu-24.04
     if: always()
-    needs: [lint, unit, security, build, integration, docker]
+    needs: [lint, unit, security, build, integration, images]
     steps:
       - name: Require all jobs green
         run: |
@@ -362,10 +365,10 @@ jobs:
             [security]="${{ needs.security.result }}"
             [build]="${{ needs.build.result }}"
             [integration]="${{ needs.integration.result }}"
-            [docker]="${{ needs.docker.result }}"
+            [images]="${{ needs.images.result }}"
           )
           bad=0
-          for job in lint unit security build integration docker; do
+          for job in lint unit security build integration images; do
             r="${results[$job]}"
             echo "$job=$r"
             if [[ "$r" != "success" ]]; then

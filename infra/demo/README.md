@@ -4,7 +4,7 @@ Used by `compose.dev.yaml` and `bash scripts/dev-up.sh`.
 
 Private keys here must **not** be copied into production images. The
 `core-api` Dockerfile only ships `sip-happens-demo.pub` for seed; see
-`.dockerignore`.
+`.containerignore` / `.dockerignore`.
 
 | File | Purpose |
 |------|---------|

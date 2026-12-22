@@ -10,14 +10,15 @@ Users connect via **SSH** to a TUI, browse a beer catalog, build a cart, and sta
 |-------|------|
 | **`core-api`** | Go HTTP API + Postgres: catalog, cart, orders, subscriptions, admin, Stripe webhooks |
 | **`ssh-gateway`** | Bubble Tea TUI over SSH (shop, account, cart, off-terminal payment) |
-| **`infra/`** | Docker Compose (dev / staging / prod), Caddy, env examples |
+| **`infra/`** | Podman Compose (dev / staging / prod), Caddy, env examples |
 | **`docs/`** | [Full documentation index](docs/README.md) |
 
-Docker-only workflow: the host is assumed to have **only Docker** installed.
+Podman-only workflow: the host needs **Podman** and **podman-compose** (`pip install podman-compose`). Compose defaults are memory-capped for a small VM.
 
 ## Quick start (local)
 
 ```bash
+podman machine start   # Windows / macOS
 bash scripts/dev-up.sh
 ssh -F infra/demo/ssh_config sip-happens
 curl -fsS http://localhost:8080/healthz
@@ -25,13 +26,15 @@ curl -fsS http://localhost:8080/healthz
 
 Demo SSH keypair is tracked under `infra/demo/` (local-only). Details: [Local development](docs/local-development.md) · [TUI shortcuts](docs/tui.md)
 
+On Windows, copy [`infra/podman/wslconfig.example`](infra/podman/wslconfig.example) to `%USERPROFILE%\.wslconfig` and run `wsl --shutdown` so the Podman VM stays at 2 CPUs / 2 GiB. Quit Docker Desktop if it is installed — two container VMs double RAM use.
+
 ## Deploy so customers can SSH in
 
 Production Compose publishes the shop SSH port and requires authorized keys:
 
 ```bash
 cp infra/env.prod.example .env.prod   # fill secrets, SIP_HAPPENS_SSH_PORT, Stripe, HMAC…
-docker compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod up -d
+podman compose -f infra/compose.yaml -f infra/compose.prod.yaml --env-file .env.prod up -d
 ```
 
 Then: DNS → VM, firewall for SSH + HTTPS, load `authorized_keys`, point Stripe webhooks at Caddy.
@@ -60,4 +63,4 @@ bash scripts/dev-reset.sh   # wipe volumes
 
 ## Optional: local Go
 
-`go.mod` needs **Go 1.26+** (`toolchain go1.26.11`). Use `GOTOOLCHAIN=auto` in the shell or editor if the host Go is older. Docker builds already set this.
+`go.mod` needs **Go 1.26+** (`toolchain go1.26.11`). Use `GOTOOLCHAIN=auto` in the shell or editor if the host Go is older. Image builds already set this.

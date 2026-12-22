@@ -16,8 +16,6 @@ on:
 permissions:
   contents: read
   packages: write
-  # Buildx GHA cache write
-  actions: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -32,6 +30,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-podman
 
       - name: Image metadata
         id: meta
@@ -53,56 +53,31 @@ jobs:
           echo "ssh_gateway=${{ env.REGISTRY }}/${OWNER_LC}/${REPO_LC}/ssh-gateway" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login "${{ env.REGISTRY }}" \
+            -u "${{ github.actor }}" --password-stdin
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Docker tags
-        id: tags
+      - name: Build and push core-api
         run: |
           set -euo pipefail
           CORE="${{ steps.meta.outputs.core_api }}:${{ steps.meta.outputs.tag }}"
-          SSH="${{ steps.meta.outputs.ssh_gateway }}:${{ steps.meta.outputs.tag }}"
-          # Only retag :latest for real version tags (v*), not manual sha publishes.
+          podman build --layers -f services/core-api/Dockerfile -t "$CORE" .
+          podman push "$CORE"
           if [[ "${{ github.ref_type }}" == "tag" && "${{ steps.meta.outputs.tag }}" == v* ]]; then
-            CORE+=$'\n'"${{ steps.meta.outputs.core_api }}:latest"
-            SSH+=$'\n'"${{ steps.meta.outputs.ssh_gateway }}:latest"
+            podman tag "$CORE" "${{ steps.meta.outputs.core_api }}:latest"
+            podman push "${{ steps.meta.outputs.core_api }}:latest"
           fi
-          {
-            echo "core<<EOF"
-            echo "$CORE"
-            echo "EOF"
-            echo "ssh<<EOF"
-            echo "$SSH"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Build and push core-api
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: services/core-api/Dockerfile
-          push: true
-          tags: ${{ steps.tags.outputs.core }}
-          cache-from: type=gha,scope=core-api-release
-          cache-to: type=gha,mode=max,scope=core-api-release
-          provenance: false
 
       - name: Build and push ssh-gateway
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: services/ssh-gateway/Dockerfile
-          push: true
-          tags: ${{ steps.tags.outputs.ssh }}
-          cache-from: type=gha,scope=ssh-gateway-release
-          cache-to: type=gha,mode=max,scope=ssh-gateway-release
-          provenance: false
+        run: |
+          set -euo pipefail
+          SSH="${{ steps.meta.outputs.ssh_gateway }}:${{ steps.meta.outputs.tag }}"
+          podman build --layers -f services/ssh-gateway/Dockerfile -t "$SSH" .
+          podman push "$SSH"
+          if [[ "${{ github.ref_type }}" == "tag" && "${{ steps.meta.outputs.tag }}" == v* ]]; then
+            podman tag "$SSH" "${{ steps.meta.outputs.ssh_gateway }}:latest"
+            podman push "${{ steps.meta.outputs.ssh_gateway }}:latest"
+          fi
 
       - name: Summary
         run: |

@@ -1,8 +1,8 @@
 # Local developer overlay: publish infra and API ports on the host.
-# Usage: docker compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d
+# Usage: podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d
 #
 # Optional: debug outbox without NATS (events only in outbox-dispatch logs; nats-consume idle):
-#   OUTBOX_PUBLISHER=log docker compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d outbox-dispatch
+#   OUTBOX_PUBLISHER=log podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d outbox-dispatch
 services:
   postgres:
     ports:
@@ -20,7 +20,6 @@ services:
   minio:
     ports:
       - "9000:9000"
-      - "9001:9001"
 
   core-api:
     ports:

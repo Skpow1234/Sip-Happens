@@ -6,6 +6,8 @@ set -euo pipefail
 STACK="${1:-dev}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# shellcheck source=lib/compose.sh
+source "$ROOT/scripts/lib/compose.sh"
 
 case "$STACK" in
   dev)
@@ -30,19 +32,19 @@ case "$STACK" in
 esac
 
 echo "Building ($STACK, project=$COMPOSE_PROJECT_NAME)..."
-docker compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES build
+sip_compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES build
 
 echo "Starting infra..."
-docker compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES up -d postgres nats redis minio
-docker compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES run --rm minio-init
+sip_compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES up -d postgres nats redis minio
+sip_compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES run --rm minio-init
 
 echo "Migrating..."
-docker compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES run --rm core-migrate up
+sip_compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES run --rm core-migrate up
 
 echo "Starting services..."
-docker compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES up -d core-api ssh-gateway order-reaper stripe-reconcile outbox-dispatch nats-consume fulfillment-runner caddy
+sip_compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES up -d core-api ssh-gateway order-reaper stripe-reconcile outbox-dispatch nats-consume fulfillment-runner caddy
 
 echo "Seeding demo..."
-docker compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES run --rm core-api seed demo
+sip_compose "${COMPOSE_ENV[@]}" $COMPOSE_FILES run --rm core-api seed demo
 
 echo "Done ($STACK). See docs/ops/compose-environments.md"

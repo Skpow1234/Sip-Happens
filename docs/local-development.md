@@ -1,8 +1,10 @@
 # Local development
 
-Docker-only workflow: the host is assumed to have **only Docker** installed.
+Podman-only workflow: install **Podman** and **podman-compose** (`pip install podman-compose`). Scripts call Podman directly.
 
-Base images are pinned by digest; CVE notes: [docker-image-security](ops/docker-image-security.md).
+Base images are pinned by digest; CVE notes: [image-security](ops/image-security.md).
+
+Windows: start the VM with `podman machine start`. Cap WSL RAM/CPU with [`infra/podman/wslconfig.example`](../infra/podman/wslconfig.example) (`podman machine set` cannot change CPU/memory on WSL). Quit Docker Desktop so only one container VM is resident.
 
 ## Optional: local Go / IDE
 
@@ -19,7 +21,7 @@ Base images are pinned by digest; CVE notes: [docker-image-security](ops/docker-
 
 - **Terminal:** `export GOTOOLCHAIN=auto` before `go test` / `go build`, or install Go 1.26+ system-wide.
 
-Docker builds already set `GOTOOLCHAIN=auto`.
+Image builds already set `GOTOOLCHAIN=auto`.
 
 ## One-command bring-up
 
@@ -32,10 +34,10 @@ Uses `infra/compose.yaml` + `infra/compose.dev.yaml` (publishes Postgres, Redis,
 ## Manual steps (same stack)
 
 ```bash
-docker compose -f infra/compose.yaml -f infra/compose.dev.yaml build
-docker compose -f infra/compose.yaml up -d postgres
-docker compose -f infra/compose.yaml run --rm core-migrate up
-docker compose -f infra/compose.yaml up -d core-api
+podman compose -f infra/compose.yaml -f infra/compose.dev.yaml build
+podman compose -f infra/compose.yaml up -d postgres
+podman compose -f infra/compose.yaml run --rm core-migrate up
+podman compose -f infra/compose.yaml up -d core-api
 ```
 
 ### Stripe webhooks (signed, local)
@@ -43,7 +45,7 @@ docker compose -f infra/compose.yaml up -d core-api
 `STRIPE_MOCK=1` (Compose default when no secret key) skips real Checkout. For end-to-end `POST /webhooks/stripe`, see [stripe-webhook-local](runbooks/stripe-webhook-local.md).
 
 ```bash
-docker compose -f infra/compose.yaml run --rm stripe-cli \
+podman compose -f infra/compose.yaml --profile stripe run --rm stripe-cli \
   listen --forward-to http://core-api:8080/webhooks/stripe
 ```
 
@@ -53,13 +55,13 @@ Set `STRIPE_WEBHOOK_SECRET` from the CLI output, then recreate `core-api`.
 
 | Job | Command |
 |-----|---------|
-| Stripe reconcile (once) | `docker compose -f infra/compose.yaml run --rm -e JOB_RUN_ONCE=true core-jobs stripe-reconcile` |
-| Stripe reconcile (loop) | `docker compose -f infra/compose.yaml up -d stripe-reconcile` |
-| Order reaper | `docker compose -f infra/compose.yaml up -d order-reaper` |
-| Outbox dispatch | `docker compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d outbox-dispatch` |
-| Inventory reconcile | `docker compose -f infra/compose.yaml run --rm core-jobs inventory-reconcile` |
-| Fulfillment runner | `docker compose -f infra/compose.yaml up -d fulfillment-runner` |
-| Outbox DLQ replay | `docker compose -f infra/compose.yaml run --rm core-jobs outbox-replay` |
+| Stripe reconcile (once) | `podman compose -f infra/compose.yaml --profile tools run --rm -e JOB_RUN_ONCE=true core-jobs stripe-reconcile` |
+| Stripe reconcile (loop) | `podman compose -f infra/compose.yaml up -d stripe-reconcile` |
+| Order reaper | `podman compose -f infra/compose.yaml up -d order-reaper` |
+| Outbox dispatch | `podman compose -f infra/compose.yaml -f infra/compose.dev.yaml up -d outbox-dispatch` |
+| Inventory reconcile | `podman compose -f infra/compose.yaml --profile tools run --rm core-jobs inventory-reconcile` |
+| Fulfillment runner | `podman compose -f infra/compose.yaml up -d fulfillment-runner` |
+| Outbox DLQ replay | `podman compose -f infra/compose.yaml --profile tools run --rm core-jobs outbox-replay` |
 
 `OUTBOX_PUBLISHER=nats` (Compose default) or `log` for structured log-only publish. NATS consumers: [nats-consumer-playbook](ops/nats-consumer-playbook.md).
 

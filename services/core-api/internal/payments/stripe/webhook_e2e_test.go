@@ -24,7 +24,7 @@ import (
 const testWebhookSecret = "whsec_test_secret"
 
 // E2E: signed checkout.session.completed webhook transitions order to PAID.
-// Uses POSTGRES_DSN when set (CI), otherwise Postgres via testcontainers (local Docker).
+// Uses POSTGRES_DSN when set (CI), otherwise Postgres via testcontainers (local Podman).
 func TestWebhook_CheckoutSessionCompleted_MarkPaid_E2E(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()

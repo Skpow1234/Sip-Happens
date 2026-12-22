@@ -1,0 +1,31 @@
+# Install Podman + a Compose provider on GitHub-hosted Ubuntu runners.
+# GitHub images ship Docker; this action points the workflow at Podman instead.
+name: Setup Podman
+description: Install Podman, start the API socket, export DOCKER_HOST for Compose/testcontainers
+runs:
+  using: composite
+  steps:
+    - name: Install Podman
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo apt-get update
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y podman uidmap slirp4netns fuse-overlayfs
+        if ! sudo DEBIAN_FRONTEND=noninteractive apt-get install -y podman-compose; then
+          python3 -m pip install --user podman-compose
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        fi
+        podman --version
+        sudo loginctl enable-linger "$(id -u)" || true
+        # Rootless socket so later steps can talk to Podman without sudo.
+        systemctl --user enable --now podman.socket || true
+        if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock" ]]; then
+          sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/podman/podman.sock"
+        else
+          sudo systemctl enable --now podman.socket
+          sock="/run/podman/podman.sock"
+        fi
+        echo "DOCKER_HOST=unix://${sock}" >> "$GITHUB_ENV"
+        echo "TESTCONTAINERS_RYUK_DISABLED=true" >> "$GITHUB_ENV"
+        echo "PODMAN_COMPOSE_PROVIDER=podman-compose" >> "$GITHUB_ENV"
+        podman info >/dev/null

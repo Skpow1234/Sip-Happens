@@ -12,7 +12,7 @@ check named **CI** in branch protection (it aggregates the jobs below).
 | `security` | `govulncheck` on shipped entrypoints (blocking); full-tree advisory |
 | `build` | `CGO_ENABLED=0` compile of api / jobs / migrate / ssh-gateway |
 | `integration` | race `core-api` tests + migrate up + outbox multi-node + HTTP e2e smoke |
-| `docker` | Buildx images with GHA layer cache + Trivy CRITICAL/HIGH + compose config |
+| `images` | Podman image builds + Trivy CRITICAL/HIGH + compose config |
 | `CI` | Passes only when every job above is `success` |
 
 Release images (tag `v*` or manual): [`.github/workflows/release.yml`](../.github/workflows/release.yml) → GHCR.
@@ -33,7 +33,7 @@ DB-backed tests skip when `POSTGRES_DSN` is unset.
 POSTGRES_DSN="postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable" go test ./...
 ```
 
-CI runs race-enabled `./services/core-api/...` against a Postgres service.
+CI runs race-enabled `./services/core-api/...` against Postgres started with Podman.
 
 ## E2E smoke
 

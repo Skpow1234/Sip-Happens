@@ -1,4 +1,4 @@
-# Base digests: infra/docker/base-images.env — see docs/ops/docker-image-security.md
+# Base digests: infra/docker/base-images.env — see docs/ops/image-security.md
 #
 # See services/core-api/Dockerfile for the GOTOOLCHAIN=auto rationale —
 # bumping go.mod does NOT require editing this file.
